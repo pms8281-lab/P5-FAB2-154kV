@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P4 복합동 안전팀 Dashboard</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1B2A4A" />
+  <!-- 아이폰(iOS Safari) 앱 실행 지원 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="P4 안전팀" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --navy-dark: #111D35;
+      --navy-main: #1B2A4A;
+      --navy-accent: #274073;
+      --work-bg: #1B2A4A;
+      --work-text: #FFFFFF;
+      --off-bg: #E2E8F0;
+      --off-text: #64748B;
+      --bg-page: #F1F5F9;
+      --border: #CBD5E1;
+    }
+
+    * { box-sizing: border-box; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-page);
+      color: #1E293B;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: #FFFFFF;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(27, 42, 74, 0.12);
+      overflow: hidden;
+    }
+
+    .header {
+      background: var(--navy-main);
+      color: #FFFFFF;
+      padding: 22px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    .header .sub { font-size: 13px; color: #CBD5E1; margin-top: 4px; }
+
+    .logout-btn {
+      background: rgba(255, 255, 255, 0.15);
+      color: #FFFFFF;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .logout-btn:hover { background: rgba(255, 255, 255, 0.25); }
+
+    .body { padding: 24px; }
+    .hidden { display: none !important; }
+
+    /* 로그인 폼 */
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 14px; font-weight: 600; color: var(--navy-main); margin-bottom: 6px; }
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px;
+      outline: none;
+    }
+    .form-group input:focus { border-color: var(--navy-main); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: var(--navy-main);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover { background: var(--navy-accent); }
+    .btn-primary:disabled { background: #94A3B8; cursor: not-allowed; }
+
+    /* 주간일정 공지 바 (이용자/어드민 공통) */
+    .weekly-notice-section {
+      margin-bottom: 18px;
+    }
+    .weekly-notice-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy-main);
+      margin: 0 0 8px 2px;
+    }
+    .weekly-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .weekly-bar {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      min-height: 36px;
+      background: #FFFFFF;
+    }
+    .weekly-day {
+      width: 68px;
+      flex-shrink: 0;
+      background: var(--navy-main);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 4px;
+    }
+    .weekly-content {
+      flex: 1;
+      padding: 8px 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #1E293B;
+      background: #F8FAFC;
+      display: flex;
+      align-items: center;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .weekly-content.empty {
+      color: #94A3B8;
+    }
+    .weekly-input {
+      flex: 1;
+      width: 100%;
+      min-height: 36px;
+      border: none;
+      outline: none;
+      padding: 8px 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #1E293B;
+      background: #FFFFFF;
+      resize: none;
+      overflow: hidden;
+      display: block;
+    }
+    .weekly-input:focus {
+      background: #EEF2FF;
+    }
+
+    /* 기본 2x2 주말 근무 표 */
+    .weekend-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      border: 1.5px solid var(--navy-main);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      table-layout: fixed;
+    }
+    .weekend-table th {
+      width: 50%;
+      background: var(--navy-main);
+      color: #FFFFFF;
+      padding: 14px 10px;
+      font-size: 16px;
+      font-weight: 700;
+      border-right: 1px solid rgba(255,255,255,0.2);
+    }
+    .weekend-table th:last-child { border-right: none; }
+    .weekend-table td {
+      width: 50%;
+      padding: 28px 12px;
+      text-align: center;
+      vertical-align: middle;
+      transition: background 0.25s, color 0.25s;
+      border-right: 1px solid var(--border);
+    }
+    .weekend-table td:last-child { border-right: none; }
+
+    .cell-work { background: #EEF2FF; color: var(--navy-main); }
+    .cell-off { background: #F1F5F9; color: var(--off-text); }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      transition: all 0.25s;
+    }
+    .cell-work .status-badge { background: var(--work-bg); color: var(--work-text); }
+    .cell-off .status-badge { background: var(--off-bg); color: var(--off-text); }
+
+    /* 토글 스위치 (기본 크기) */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 60px;
+      height: 32px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #CBD5E1;
+      transition: 0.25s;
+      border-radius: 32px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 24px;
+      width: 24px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: 0.25s;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    input:checked + .slider { background-color: var(--navy-main); }
+    input:checked + .slider:before { transform: translateX(28px); }
+    input:disabled + .slider { opacity: 0.5; cursor: not-allowed; }
+
+    /* 추가 날짜 컴팩트 UI (직원 화면) */
+    .extra-section {
+      margin-bottom: 20px;
+    }
+    .extra-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy-main);
+      margin: 0 0 8px 2px;
+    }
+    .extra-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .extra-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      transition: background 0.25s, border-color 0.25s;
+    }
+    .extra-row.cell-work {
+      border-color: var(--navy-main);
+    }
+    .extra-date-label {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .extra-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .status-badge.sm {
+      padding: 3px 10px;
+      font-size: 12px;
+      margin-bottom: 0;
+    }
+    .switch.sm {
+      width: 44px;
+      height: 24px;
+    }
+    .switch.sm .slider:before {
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+    }
+    .switch.sm input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    /* 집계 요약 (주말 크게 + 추가날짜 바 형식 작게, 어드민/이용자 공용) */
+    .summary-wrapper {
+      margin-bottom: 18px;
+    }
+    .summary-weekend {
+      display: flex;
+      gap: 10px;
+    }
+    .summary-box {
+      flex: 1;
+      background: #EEF2FF;
+      border: 1.5px solid var(--navy-main);
+      border-radius: 12px;
+      padding: 16px 10px;
+      text-align: center;
+    }
+    .summary-box .label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy-main);
+    }
+    .summary-box .count {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--navy-main);
+      margin-top: 4px;
+    }
+
+    .summary-extra-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .summary-extra-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .summary-extra-bar .label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .summary-extra-bar .count {
+      font-size: 13px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: var(--navy-main);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    /* 출근 현황 테이블 (어드민/이용자 공용) */
+    .table-wrap { overflow-x: auto; }
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .admin-table th {
+      background: var(--navy-main);
+      color: #FFFFFF;
+      padding: 10px 6px;
+      white-space: nowrap;
+    }
+    .admin-table td {
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pill.work { background: var(--navy-main); color: #FFFFFF; }
+    .pill.off { background: var(--off-bg); color: var(--off-text); }
+    .pill.work { background: var(--navy-main); color: #FFFFFF; }
+    .pill.off { background: var(--off-bg); color: var(--off-text); }
+    .pill.unsubmitted { background: #E0F2FE; color: #0284C7; }
+
+    /* 섹션 구분선 및 타이틀 */
+    .admin-divider {
+      border: none;
+      border-top: 2px dashed var(--border);
+      margin: 24px 0 20px;
+    }
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy-main);
+      margin: 0 0 12px;
+    }
+    .section-desc {
+      font-size: 12px;
+      color: #64748B;
+      margin: -6px 0 14px;
+    }
+
+    .cal-box {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #F8FAFC;
+    }
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .cal-month-label {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy-main);
+    }
+    .cal-nav-btn {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      color: var(--navy-main);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cal-nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .cal-dow {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748B;
+      padding-bottom: 4px;
+    }
+    .cal-dow.sun { color: #DC2626; }
+    .cal-dow.sat { color: #2563EB; }
+    .cal-day {
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1E293B;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .cal-day:hover:not(:disabled) {
+      border-color: var(--navy-main);
+      background: #EEF2FF;
+    }
+    .cal-day.selected {
+      background: var(--navy-main);
+      color: #FFFFFF;
+      font-weight: 800;
+    }
+    .cal-day:disabled {
+      background: transparent;
+      color: #CBD5E1;
+      cursor: not-allowed;
+    }
+    .cal-day.empty {
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .msg { text-align: center; font-size: 14px; margin-top: 12px; min-height: 20px; font-weight: 600; }
+    .msg.err { color: #DC2626; }
+    .msg.ok { color: #059669; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div>
+        <h1>P4 복합동 안전팀 Dashboard</h1>
+        <div class="sub" id="headerSub">시스템 이용에 어려움이 있다면 안전기획팀에 문의 바랍니다.</div>
+      </div>
+      <button id="logoutBtn" class="logout-btn hidden" onclick="logout()">로그아웃</button>
+    </div>
+
+    <!-- 1. 로그인 화면 -->
+    <div id="loginView" class="body">
+      <div class="form-group">
+        <label for="inputId">이름 (ID)</label>
+        <input type="text" id="inputId" placeholder="한글 이름 3글자 (예: 홍길동)" autocomplete="off" />
+      </div>
+      <div class="form-group">
+        <label for="inputPw">생년월일 (PW)</label>
+        <input type="password" id="inputPw" placeholder="생년월일 6자리 (예: 900101)" />
+      </div>
+      <button id="loginBtn" class="btn-primary" onclick="handleLogin()">로그인</button>
+      <div id="loginMsg" class="msg err"></div>
+    </div>
+
+    <!-- 2. 직원 화면 -->
+    <div id="userView" class="body hidden">
+      <!-- 주간일정 공지 칸 -->
+      <div class="weekly-notice-section">
+        <div class="weekly-notice-title">주간일정 공지</div>
+        <div id="userWeeklyList" class="weekly-list"></div>
+      </div>
+
+      <!-- 기본 주말 2x2 표 -->
+      <table class="weekend-table">
+        <thead>
+          <tr>
+            <th>토요일 <span id="satDate"></span></th>
+            <th>일요일 <span id="sunDate"></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td id="cell_sat" class="cell-work">
+              <div id="text_sat" class="status-badge">근무</div><br />
+              <label class="switch">
+                <input type="checkbox" id="toggle_sat" checked onchange="updateCellUI('sat', false)" />
+                <span class="slider"></span>
+              </label>
+            </td>
+            <td id="cell_sun" class="cell-off">
+              <div id="text_sun" class="status-badge">휴무</div><br />
+              <label class="switch">
+                <input type="checkbox" id="toggle_sun" onchange="updateCellUI('sun', false)" />
+                <span class="slider"></span>
+              </label>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 추가 날짜 개별 선택 영역 -->
+      <div id="extraDatesSection" class="extra-section hidden">
+        <div class="extra-section-title">추가 근무일 선택</div>
+        <div id="extraDatesList" class="extra-list"></div>
+      </div>
+
+      <button id="saveBtn" class="btn-primary" onclick="handleSave()">저장하기</button>
+      <div id="saveMsg" class="msg"></div>
+
+      <!-- 일반 이용자도 볼 수 있는 전체 집계 & 테이블 -->
+      <hr class="admin-divider" />
+      <h2 class="section-title">전체 근무 현황</h2>
+      <div class="summary-wrapper" id="userSummaryBar"></div>
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr id="userTableHead"></tr>
+          </thead>
+          <tbody id="userTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 3. 관리자 화면 -->
+    <div id="adminView" class="body hidden">
+      <!-- 최상단: 주간일정 공지 입력 섹션 -->
+      <h2 class="section-title">주간일정 공지 입력</h2>
+      <p class="section-desc">이번 주 월~일 일정을 입력하세요. (줄바꿈 가능, 매주 월요일 자정 자동 초기화)</p>
+
+      <div id="adminWeeklyList" class="weekly-list" style="margin-bottom: 14px;"></div>
+      <button id="saveWeeklyBtn" class="btn-primary" onclick="handleSaveWeeklySchedule()">주간일정 저장</button>
+      <div id="weeklyMsg" class="msg"></div>
+
+      <hr class="admin-divider" />
+
+      <!-- 인원 집계 영역 -->
+      <div class="summary-wrapper" id="adminSummaryBar"></div>
+
+      <!-- 사람별 출근 여부 표 -->
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr id="adminTableHead"></tr>
+          </thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- 날짜 추가 섹션 -->
+      <hr class="admin-divider" />
+      <h2 class="section-title">날짜 추가 (공휴일 등)</h2>
+      <p class="section-desc">선택한 날짜는 해당 날짜가 지날 때까지 근무 여부 선택 화면에 표시됩니다.</p>
+
+      <div class="cal-box">
+        <div class="cal-header">
+          <button id="calPrevBtn" class="cal-nav-btn" onclick="changeMonth(-1)">&lt;</button>
+          <span id="calMonthLabel" class="cal-month-label"></span>
+          <button id="calNextBtn" class="cal-nav-btn" onclick="changeMonth(1)">&gt;</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <button id="saveDatesBtn" class="btn-primary" onclick="handleSaveExtraDates()">추가 날짜 저장</button>
+      <div id="extraDateMsg" class="msg"></div>
+    </div>
+  </div>
+
+  <script>
+    // ★ 여기에 Google Apps Script 웹 앱 URL을 붙여넣으세요 ★
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwD6c5mQLzIkGhOuO8PZYhj3xL119c5XdHtXUgvNBBe0axKVJB4Zl4ds0FlC2VsbLcD/exec';
+
+    let currentUser = { id: '', pw: '' };
+    let activeExtraDates = [];
+    let adminPollTimer = null;
+
+    // 어드민 달력 & 주간일정 상태
+    let selectedExtraDates = new Set();
+    let calYear = 0;
+    let calMonth = 0;
+    let minYear = 0;
+    let minMonth = 0;
+    let todayKeyStr = '';
+    let calendarInitialized = false;
+    let weeklyInitialized = false;
+    let currentAdminWeekKey = '';
+
+    document.getElementById('inputPw').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleLogin();
+    });
+
+    async function callApi(payload) {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    async function handleLogin() {
+      const id = document.getElementById('inputId').value.trim();
+      const pw = document.getElementById('inputPw').value.trim();
+      const loginBtn = document.getElementById('loginBtn');
+      const loginMsg = document.getElementById('loginMsg');
+
+      if (!id || !pw) {
+        loginMsg.textContent = '이름과 생년월일을 모두 입력하세요.';
+        return;
+      }
+
+      loginMsg.textContent = '';
+      loginBtn.disabled = true;
+      loginBtn.textContent = '확인 중...';
+
+      try {
+        const data = await callApi({ action: 'login', id, pw });
+        if (!data.ok) {
+          localStorage.removeItem('weekend_auth');
+          loginMsg.textContent = data.message || '로그인 실패';
+          return;
+        }
+
+        currentUser = { id, pw };
+        localStorage.setItem('weekend_auth', JSON.stringify(currentUser));
+
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('logoutBtn').classList.remove('hidden');
+
+        if (data.role === 'admin') {
+          renderAdmin(data, true);
+          startAdminAutoRefresh();
+        } else {
+          renderUser(data);
+        }
+      } catch (err) {
+        loginMsg.textContent = '서버 연결에 실패했습니다. URL 설정을 확인하세요.';
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = '로그인';
+      }
+    }
+
+    // 어드민 10초 자동 갱신 (UI 표시 없음)
+    function startAdminAutoRefresh() {
+      if (adminPollTimer) clearInterval(adminPollTimer);
+      adminPollTimer = setInterval(async () => {
+        if (!currentUser.id) return;
+        try {
+          const data = await callApi({ action: 'login', id: currentUser.id, pw: currentUser.pw });
+          if (data.ok && data.role === 'admin') {
+            renderAdmin(data, false);
+          }
+        } catch (e) {}
+      }, 10000);
+    }
+
+    // 공통: 인원 집계 + 전체 출근 여부 표 렌더링 (어드민/일반 이용자 공용)
+    function renderStatusBoard(summaryId, headId, bodyId, weekInfo, list) {
+      const extras = weekInfo.activeExtraDates || [];
+      let satCount = 0;
+      let sunCount = 0;
+      const extraCounts = {};
+      extras.forEach(ed => { extraCounts[ed.date] = 0; });
+
+      list.forEach((row) => {
+        if (row.sat === '근무') satCount++;
+        if (row.sun === '근무') sunCount++;
+        extras.forEach((ed) => {
+          if (row.extra && row.extra[ed.date] === '근무') extraCounts[ed.date]++;
+        });
+      });
+
+      // 인원 집계: 이번 주 토·일 크게 + 그 아래 추가 날짜 바 형식 작게
+      const summaryBar = document.getElementById(summaryId);
+      let summaryHtml = `
+        <div class="summary-weekend">
+          <div class="summary-box">
+            <div class="label">토요일 (${weekInfo.satLabel}) 근무</div>
+            <div class="count">${satCount}명</div>
+          </div>
+          <div class="summary-box">
+            <div class="label">일요일 (${weekInfo.sunLabel}) 근무</div>
+            <div class="count">${sunCount}명</div>
+          </div>
+        </div>
+      `;
+
+      if (extras.length > 0) {
+        const extraBarsHtml = extras.map((ed) => `
+          <div class="summary-extra-bar">
+            <span class="label">${ed.label} 근무</span>
+            <span class="count">${extraCounts[ed.date]}명</span>
+          </div>
+        `).join('');
+        summaryHtml += `<div class="summary-extra-list">${extraBarsHtml}</div>`;
+      }
+      summaryBar.innerHTML = summaryHtml;
+
+      // 사람별 출근 여부 표: 이번 주 토·일 + 추가 날짜를 날짜순(오름차순)으로 정렬
+      const satKey = weekInfo.weekKey;
+      const [sy, sm, sd] = satKey.split('-').map(Number);
+      const sunObj = new Date(sy, sm - 1, sd + 1);
+      const sunKey = `${sunObj.getFullYear()}-${String(sunObj.getMonth() + 1).padStart(2, '0')}-${String(sunObj.getDate()).padStart(2, '0')}`;
+
+      const tableCols = [
+        { date: satKey, label: `${weekInfo.satLabel}(토)`, type: 'sat' },
+        { date: sunKey, label: `${weekInfo.sunLabel}(일)`, type: 'sun' }
+      ];
+      extras.forEach((ed) => {
+        if (ed.date !== satKey && ed.date !== sunKey) {
+          tableCols.push({ date: ed.date, label: ed.label, type: 'extra' });
+        }
+      });
+      tableCols.sort((a, b) => a.date.localeCompare(b.date));
+
+      const headRow = document.getElementById(headId);
+      headRow.innerHTML = `<th>이름</th>` +
+        tableCols.map(col => `<th>${col.label}</th>`).join('');
+
+      const tbody = document.getElementById(bodyId);
+      tbody.innerHTML = '';
+      list.forEach((row) => {
+        const dateCells = tableCols.map((col) => {
+          if (!row.submitted) {
+            return `<td><span class="pill unsubmitted">미제출</span></td>`;
+          }
+          let val;
+          if (col.type === 'sat') val = row.sat;
+          else if (col.type === 'sun') val = row.sun;
+          else val = (row.extra && row.extra[col.date]) || '근무';
+          return `<td><span class="pill ${val === '근무' ? 'work' : 'off'}">${val}</span></td>`;
+        }).join('');
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${row.name}</strong></td>
+          ${dateCells}
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // 직원 화면 렌더링
+    function renderUser(data) {
+      const { name, sat, sun, extra = {}, weekInfo, list = [] } = data;
+      activeExtraDates = weekInfo.activeExtraDates || [];
+
+      document.getElementById('headerSub').textContent = `${name}님 환영합니다`;
+      document.getElementById('userView').classList.remove('hidden');
+      document.getElementById('satDate').textContent = `(${weekInfo.satLabel})`;
+      document.getElementById('sunDate').textContent = `(${weekInfo.sunLabel})`;
+
+      // 주간일정 공지 7줄 렌더링
+      const weeklyList = document.getElementById('userWeeklyList');
+      weeklyList.innerHTML = '';
+      const weekDays = weekInfo.weekDays || ['월', '화', '수', '목', '금', '토', '일'];
+      const weeklySchedule = weekInfo.weeklySchedule || ['', '', '', '', '', '', ''];
+
+      for (let i = 0; i < 7; i++) {
+        const bar = document.createElement('div');
+        bar.className = 'weekly-bar';
+
+        const dayBox = document.createElement('div');
+        dayBox.className = 'weekly-day';
+        dayBox.textContent = weekDays[i];
+
+        const contentBox = document.createElement('div');
+        const text = (weeklySchedule[i] || '').trim();
+        contentBox.className = 'weekly-content' + (text ? '' : ' empty');
+        contentBox.textContent = text;
+
+        bar.appendChild(dayBox);
+        bar.appendChild(contentBox);
+        weeklyList.appendChild(bar);
+      }
+
+      const satToggle = document.getElementById('toggle_sat');
+      const sunToggle = document.getElementById('toggle_sun');
+      satToggle.checked = (sat === '근무');
+      sunToggle.checked = (sun === '근무');
+      satToggle.disabled = !weekInfo.isOpen;
+      sunToggle.disabled = !weekInfo.isOpen;
+      updateCellUI('sat', false);
+      updateCellUI('sun', false);
+
+      // 추가 날짜가 있으면 아래에 작은 개별 토글 리스트 표시
+      const extraSection = document.getElementById('extraDatesSection');
+      const extraList = document.getElementById('extraDatesList');
+      extraList.innerHTML = '';
+
+      if (activeExtraDates.length > 0) {
+        extraSection.classList.remove('hidden');
+        activeExtraDates.forEach((ed) => {
+          const isWork = (extra[ed.date] === '근무');
+          const key = `extra_${ed.date}`;
+          const row = document.createElement('div');
+          row.id = `cell_${key}`;
+          row.className = `extra-row ${isWork ? 'cell-work' : 'cell-off'}`;
+          row.innerHTML = `
+            <span class="extra-date-label">${ed.label}</span>
+            <div class="extra-controls">
+              <span id="text_${key}" class="status-badge sm">${isWork ? '근무' : '휴무'}</span>
+              <label class="switch sm">
+                <input type="checkbox" id="toggle_${key}" ${isWork ? 'checked' : ''} ${weekInfo.isOpen ? '' : 'disabled'} onchange="updateCellUI('${key}', true)" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          `;
+          extraList.appendChild(row);
+        });
+      } else {
+        extraSection.classList.add('hidden');
+      }
+
+      const saveBtn = document.getElementById('saveBtn');
+      if (weekInfo.isOpen) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = '저장하기';
+      } else {
+        saveBtn.disabled = true;
+        saveBtn.textContent = '입력 마감 (월 06:30 ~ 목 13:00)';
+      }
+
+      // 하단 전체 집계 & 테이블 렌더링
+      renderStatusBoard('userSummaryBar', 'userTableHead', 'userTableBody', weekInfo, list);
+    }
+
+    function updateCellUI(key, isExtra) {
+      const isWork = document.getElementById(`toggle_${key}`).checked;
+      const cell = document.getElementById(`cell_${key}`);
+      const text = document.getElementById(`text_${key}`);
+
+      if (isExtra) {
+        cell.className = `extra-row ${isWork ? 'cell-work' : 'cell-off'}`;
+      } else {
+        cell.className = isWork ? 'cell-work' : 'cell-off';
+      }
+      text.textContent = isWork ? '근무' : '휴무';
+    }
+
+    async function handleSave() {
+      const saveBtn = document.getElementById('saveBtn');
+      const saveMsg = document.getElementById('saveMsg');
+      const sat = document.getElementById('toggle_sat').checked ? '근무' : '휴무';
+      const sun = document.getElementById('toggle_sun').checked ? '근무' : '휴무';
+
+      const extra = {};
+      activeExtraDates.forEach((ed) => {
+        const el = document.getElementById(`toggle_extra_${ed.date}`);
+        if (el) extra[ed.date] = el.checked ? '근무' : '휴무';
+      });
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = '저장 중...';
+      saveMsg.textContent = '';
+
+      try {
+        const data = await callApi({
+          action: 'save',
+          id: currentUser.id,
+          pw: currentUser.pw,
+          sat,
+          sun,
+          extra
+        });
+        saveMsg.className = data.ok ? 'msg ok' : 'msg err';
+        saveMsg.textContent = data.message;
+
+        // 저장 성공 시 하단 전체 집계 & 테이블 즉시 갱신
+        if (data.ok && data.list && data.weekInfo) {
+          renderStatusBoard('userSummaryBar', 'userTableHead', 'userTableBody', data.weekInfo, data.list);
+        }
+      } catch (err) {
+        saveMsg.className = 'msg err';
+        saveMsg.textContent = '저장 중 오류가 발생했습니다.';
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = '저장하기';
+      }
+    }
+
+    // 관리자 화면 렌더링
+    function renderAdmin(data, initEditableSections) {
+      const { weekInfo, list } = data;
+
+      document.getElementById('headerSub').textContent = `관리자 모드 (${weekInfo.satLabel} ~ ${weekInfo.sunLabel})`;
+      document.getElementById('adminView').classList.remove('hidden');
+
+      renderStatusBoard('adminSummaryBar', 'adminTableHead', 'adminTableBody', weekInfo, list);
+
+      // 달력 초기화 (최초 로그인 시에만)
+      if (initEditableSections || !calendarInitialized) {
+        const now = new Date();
+        minYear = now.getFullYear();
+        minMonth = now.getMonth();
+        calYear = minYear;
+        calMonth = minMonth;
+        todayKeyStr = `${minYear}-${String(minMonth + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        selectedExtraDates = new Set(weekInfo.allExtraDates || []);
+        calendarInitialized = true;
+        renderCalendar();
+      }
+
+      // 주간일정 입력란 초기화 (최초 로그인 시 또는 월요일 자정이 지나 주차가 바뀌었을 때만)
+      if (initEditableSections || !weeklyInitialized || currentAdminWeekKey !== weekInfo.weekKey) {
+        currentAdminWeekKey = weekInfo.weekKey;
+        weeklyInitialized = true;
+        renderAdminWeeklyInputs(weekInfo.weekDays || [], weekInfo.weeklySchedule || []);
+      }
+    }
+
+    // textarea 높이 자동 조절
+    function autoResizeTextarea(el) {
+      el.style.height = 'auto';
+      el.style.height = el.scrollHeight + 'px';
+    }
+
+    // 어드민 주간일정 입력 바 7줄 렌더링 (줄바꿈 허용)
+    function renderAdminWeeklyInputs(weekDays, weeklySchedule) {
+      const container = document.getElementById('adminWeeklyList');
+      container.innerHTML = '';
+
+      for (let i = 0; i < 7; i++) {
+        const bar = document.createElement('div');
+        bar.className = 'weekly-bar';
+
+        const dayBox = document.createElement('div');
+        dayBox.className = 'weekly-day';
+        dayBox.textContent = weekDays[i] || '';
+
+        const textarea = document.createElement('textarea');
+        textarea.id = `weeklyInput_${i}`;
+        textarea.className = 'weekly-input';
+        textarea.rows = 1;
+        textarea.placeholder = '일정 내용 입력';
+        textarea.value = weeklySchedule[i] || '';
+        textarea.addEventListener('input', () => autoResizeTextarea(textarea));
+
+        bar.appendChild(dayBox);
+        bar.appendChild(textarea);
+        container.appendChild(bar);
+
+        requestAnimationFrame(() => autoResizeTextarea(textarea));
+      }
+    }
+
+    async function handleSaveWeeklySchedule() {
+      const btn = document.getElementById('saveWeeklyBtn');
+      const msg = document.getElementById('weeklyMsg');
+
+      const schedule = [];
+      for (let i = 0; i < 7; i++) {
+        const el = document.getElementById(`weeklyInput_${i}`);
+        schedule.push(el ? el.value.trim() : '');
+      }
+
+      btn.disabled = true;
+      btn.textContent = '저장 중...';
+      msg.textContent = '';
+
+      try {
+        const data = await callApi({
+          action: 'saveWeeklySchedule',
+          id: currentUser.id,
+          pw: currentUser.pw,
+          schedule
+        });
+        msg.className = data.ok ? 'msg ok' : 'msg err';
+        msg.textContent = data.message;
+      } catch (err) {
+        msg.className = 'msg err';
+        msg.textContent = '주간일정 저장 중 오류가 발생했습니다.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '주간일정 저장';
+      }
+    }
+
+    // 달력 렌더링
+    function renderCalendar() {
+      document.getElementById('calMonthLabel').textContent = `${calYear}년 ${calMonth + 1}월`;
+      document.getElementById('calPrevBtn').disabled = (calYear === minYear && calMonth === minMonth);
+
+      const grid = document.getElementById('calGrid');
+      grid.innerHTML = '';
+
+      const dows = ['일', '월', '화', '수', '목', '금', '토'];
+      dows.forEach((d, idx) => {
+        const div = document.createElement('div');
+        div.className = 'cal-dow' + (idx === 0 ? ' sun' : idx === 6 ? ' sat' : '');
+        div.textContent = d;
+        grid.appendChild(div);
+      });
+
+      const firstDow = new Date(calYear, calMonth, 1).getDay();
+      const lastDate = new Date(calYear, calMonth + 1, 0).getDate();
+
+      for (let i = 0; i < firstDow; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'cal-day empty';
+        grid.appendChild(empty);
+      }
+
+      for (let day = 1; day <= lastDate; day++) {
+        const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cal-day' + (selectedExtraDates.has(dateStr) ? ' selected' : '');
+        btn.textContent = day;
+
+        const isPast = (dateStr < todayKeyStr);
+        if (isPast) {
+          btn.disabled = true;
+        } else {
+          btn.onclick = () => {
+            if (selectedExtraDates.has(dateStr)) {
+              selectedExtraDates.delete(dateStr);
+              btn.classList.remove('selected');
+            } else {
+              selectedExtraDates.add(dateStr);
+              btn.classList.add('selected');
+            }
+          };
+        }
+        grid.appendChild(btn);
+      }
+    }
+
+    function changeMonth(delta) {
+      let nextMonth = calMonth + delta;
+      let nextYear = calYear;
+      if (nextMonth > 11) {
+        nextMonth = 0;
+        nextYear++;
+      } else if (nextMonth < 0) {
+        nextMonth = 11;
+        nextYear--;
+      }
+      if (nextYear < minYear || (nextYear === minYear && nextMonth < minMonth)) return;
+
+      calYear = nextYear;
+      calMonth = nextMonth;
+      renderCalendar();
+    }
+
+    async function handleSaveExtraDates() {
+      const btn = document.getElementById('saveDatesBtn');
+      const msg = document.getElementById('extraDateMsg');
+
+      btn.disabled = true;
+      btn.textContent = '저장 중...';
+      msg.textContent = '';
+
+      try {
+        const dates = Array.from(selectedExtraDates).sort();
+        const data = await callApi({
+          action: 'saveExtraDates',
+          id: currentUser.id,
+          pw: currentUser.pw,
+          dates
+        });
+        msg.className = data.ok ? 'msg ok' : 'msg err';
+        msg.textContent = data.message;
+        if (data.ok) {
+          renderAdmin(data, false);
+        }
+      } catch (err) {
+        msg.className = 'msg err';
+        msg.textContent = '날짜 저장 중 오류가 발생했습니다.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '추가 날짜 저장';
+      }
+    }
+
+    function logout() {
+      if (adminPollTimer) clearInterval(adminPollTimer);
+      localStorage.removeItem('weekend_auth');
+      location.reload();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem('weekend_auth');
+      if (saved) {
+        try {
+          const { id, pw } = JSON.parse(saved);
+          if (id && pw) {
+            document.getElementById('inputId').value = id;
+            document.getElementById('inputPw').value = pw;
+            handleLogin();
+          }
+        } catch (e) {
+          localStorage.removeItem('weekend_auth');
+        }
+      }
+    });
+
+    // PWA 서비스 워커 등록
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
