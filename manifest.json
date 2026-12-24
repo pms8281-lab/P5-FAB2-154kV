@@ -1,6 +1,6 @@
 {
-  "name": "P4 복합동 안전팀 Dashboard",
-  "short_name": "P4 안전팀",
+  "name": "P5 FAB2 154kV 안전팀 Dashboard",
+  "short_name": "P5 FAB2 154kV 안전팀",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
